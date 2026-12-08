@@ -1,17 +1,27 @@
-<p align="center">
-  <img src="src/assets/logo.svg" width="96" alt="portpeek logo: a rust-orange gear framing a network port and a magnifying glass" />
-</p>
+<div align="center">
 
-<h1 align="center">portpeek</h1>
+<img src="src/assets/logo.svg" width="112" alt="portpeek logo: a rust-orange gear framing a network port and a magnifying glass" />
 
-<p align="center">
-  A tiny tray app that shows every dev server listening on your machine,<br />
-  detects what framework it runs, and lets you open or stop it in one click.
-</p>
+# portpeek
 
-<p align="center">
-  <img src="docs/demo.gif" width="840" alt="portpeek demo: the tray popup lists Next.js, Vite, PostgreSQL, Redis, Laravel and FastAPI servers by port, then stops the Laravel one" />
-</p>
+**See every dev server on your machine, what framework it runs, and stop it in one click.**
+
+A tiny tray app for Windows and macOS, built with Rust and Tauri.
+
+[![Latest release](https://img.shields.io/github/v/release/Blancochuy/portpeek?style=flat-square&color=c2410c)](https://github.com/Blancochuy/portpeek/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/Blancochuy/portpeek/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/Blancochuy/portpeek/actions/workflows/ci.yml)
+[![Downloads](https://img.shields.io/github/downloads/Blancochuy/portpeek/total?style=flat-square&color=262626)](https://github.com/Blancochuy/portpeek/releases)
+[![License: MIT](https://img.shields.io/github/license/Blancochuy/portpeek?style=flat-square&color=262626)](LICENSE)
+<br />
+[![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-262626?style=flat-square)](#install)
+[![Rust](https://img.shields.io/badge/Rust-2024-c2410c?style=flat-square&logo=rust&logoColor=white)](https://www.rust-lang.org)
+[![Tauri](https://img.shields.io/badge/Tauri-v2-24c8db?style=flat-square&logo=tauri&logoColor=white)](https://v2.tauri.app)
+
+[Download](https://github.com/Blancochuy/portpeek/releases/latest) · [Features](#features) · [How it works](#how-it-works) · [Development](#development)
+
+<img src="docs/demo.gif" width="840" alt="portpeek demo: the tray popup lists Next.js, Vite, PostgreSQL, Redis, Laravel and FastAPI servers by port, then stops the Laravel one" />
+
+</div>
 
 ## Why
 
@@ -26,7 +36,7 @@ every listening port, the project folder behind it, and the framework it runs, w
 - **One-click actions:** open `http://localhost:PORT`, copy the URL, or stop the server (two-step confirm; graceful first, forced if it hangs; the whole process tree on Windows).
 - **Dev only filter** hides desktop apps that happen to listen on a port, so the list stays about your code.
 - **Light on resources:** the popup's webview is created when you click the tray icon and destroyed when it loses focus, so at rest only the small Rust process is running.
-- **Keyboard friendly:** â†‘/â†“ to move, Enter to open, Esc to close. Light and dark themes follow the system.
+- **Keyboard friendly:** <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open, <kbd>Esc</kbd> to close. Light and dark themes follow the system.
 
 ### Detected stacks
 
@@ -43,10 +53,29 @@ Adding one is a single line in the rule table in [`src-tauri/src/detect.rs`](src
 
 ## Install
 
-Prebuilt binaries are not published yet. Build from source:
+Download the installer for your system from the [latest release](https://github.com/Blancochuy/portpeek/releases/latest):
 
-**Requirements:** [Rust](https://rustup.rs) (stable), Node.js 20.19+, [pnpm](https://pnpm.io), and the
-[Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS (WebView2 on Windows, Xcode Command Line Tools on macOS).
+| System | File |
+|---|---|
+| Windows 10/11 | `portpeek_x.y.z_x64-setup.exe` or `portpeek_x.y.z_x64_en-US.msi` |
+| macOS, Apple Silicon | `portpeek_x.y.z_aarch64.dmg` |
+| macOS, Intel | `portpeek_x.y.z_x64.dmg` |
+
+> [!NOTE]
+> The builds are not code-signed yet, so the OS will warn on first launch.
+> **Windows:** in the SmartScreen dialog choose *More info* → *Run anyway*.
+> **macOS:** right-click the app → *Open*, or run `xattr -dr com.apple.quarantine /Applications/portpeek.app`.
+
+| Platform | Status |
+|---|---|
+| Windows 10/11 | Tested |
+| macOS | Built and checked in CI, not yet tested on a Mac |
+| Linux | Not a target yet |
+
+### Build from source
+
+Requires [Rust](https://rustup.rs) (stable), Node.js 20.19+, [pnpm](https://pnpm.io), and the
+[Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS.
 
 ```sh
 git clone https://github.com/Blancochuy/portpeek.git
@@ -57,22 +86,16 @@ pnpm tauri build
 
 The installer ends up in `src-tauri/target/release/bundle/`.
 
-| Platform | Status |
-|---|---|
-| Windows 10/11 | Tested |
-| macOS | Builds from the same code, not yet tested on a Mac |
-| Linux | Not a target yet |
-
 ## How it works
 
 ```
-tray click â”€â”€â–º Tauri popup (vanilla TS, ~6 KB gzip)
-                   â”‚ invoke("list_services") every 3 s while open
-                   â–¼
+tray click ──► Tauri popup (vanilla TS)
+                   │ invoke("list_services") every 3 s while open
+                   ▼
               Rust core
-               â”œâ”€ scan.rs    listening sockets â†’ pid (listeners) + cmd, cwd, owner (sysinfo)
-               â”œâ”€ detect.rs  rule table: command line â†’ framework, else project manifest
-               â””â”€ kill       same-user check â†’ SIGTERM â†’ wait 2 s â†’ force (taskkill /T on Windows)
+               ├─ scan.rs    listening sockets → pid (listeners) + cmd, cwd, owner (sysinfo)
+               ├─ detect.rs  rule table: command line → framework, else project manifest
+               └─ kill       same-user check → SIGTERM → wait 2 s → force (taskkill /T on Windows)
 ```
 
 - **Command line beats manifest.** `next dev` is Next.js even inside a folder that also lists Express; a plain `node server.js` is refined by the folder's `package.json`.
@@ -87,13 +110,20 @@ pnpm dev                # UI only in a browser, with mock data
 cd src-tauri && cargo test && cargo clippy --all-targets
 ```
 
+Releases are built by GitHub Actions: pushing a `v*` tag builds Windows and macOS installers and attaches them to a release.
+
 ## Roadmap
 
-- [ ] Signed releases for Windows and macOS on GitHub Releases
+- [x] Windows and macOS installers on GitHub Releases
+- [ ] Code signing for Windows and macOS
 - [ ] Test and polish on macOS (menu bar placement, vibrancy)
 - [ ] Group services by project
 - [ ] Optional HTTP health check per port
 
+## Acknowledgements
+
+Framework logos come from [Simple Icons](https://simpleicons.org) (CC0). All trademarks belong to their owners.
+
 ## License
 
-[MIT](LICENSE) Â© 2026 JesÃºs Blanco Castillo
+[MIT](LICENSE) © 2026 Jesús Blanco Castillo
