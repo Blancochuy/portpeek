@@ -1,5 +1,6 @@
 use crate::model::Listener;
 use std::collections::HashMap;
+use std::path::PathBuf;
 use std::time::{Duration, Instant};
 use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, Signal, System, UpdateKind, get_current_pid};
 
@@ -53,12 +54,12 @@ pub fn scan() -> Vec<Listener> {
     v
 }
 
-/// Stop a process owned by the current user: graceful first, forced if it survives.
-pub fn kill(pid: u32) -> Result<(), String> {
+/// The single ownership rule: the pid must exist, belong to the current user, and not be portpeek.
+fn owned_system(pid: u32) -> Result<System, String> {
     let target = Pid::from_u32(pid);
     let me = get_current_pid().map_err(|e| e.to_string())?;
     if target == me {
-        return Err("refusing to kill portpeek itself".into());
+        return Err("refusing to act on portpeek itself".into());
     }
     let sys = refresh(&[target, me]).ok_or("cannot read process table")?;
     let my_uid = sys.process(me).and_then(|p| p.user_id());
@@ -66,6 +67,21 @@ pub fn kill(pid: u32) -> Result<(), String> {
     if my_uid.is_none() || proc.user_id() != my_uid {
         return Err("process is not owned by the current user".into());
     }
+    Ok(sys)
+}
+
+/// (command line, working dir) of a process owned by the current user, never portpeek itself.
+pub fn owned_process(pid: u32) -> Result<(Vec<String>, Option<PathBuf>), String> {
+    let sys = owned_system(pid)?;
+    let p = sys.process(Pid::from_u32(pid)).ok_or("process not found")?;
+    Ok((p.cmd().iter().map(|s| s.to_string_lossy().into_owned()).collect(), p.cwd().map(|c| c.to_path_buf())))
+}
+
+/// Stop a process owned by the current user: graceful first, forced if it survives.
+pub fn kill(pid: u32) -> Result<(), String> {
+    let target = Pid::from_u32(pid);
+    let sys = owned_system(pid)?;
+    let proc = sys.process(target).ok_or("process not found")?;
 
     // SIGTERM where supported (None on Windows, which has no graceful signal).
     if proc.kill_with(Signal::Term).is_some() {

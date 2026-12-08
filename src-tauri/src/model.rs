@@ -15,6 +15,25 @@ pub struct Service {
     /// Folder name of cwd, shown as the project name.
     pub project: Option<String>,
     pub framework: Option<Framework>,
+    /// Set when the port is published by a Docker container.
+    pub container: Option<Container>,
+}
+
+#[derive(Serialize, Clone, Debug, PartialEq, Eq)]
+pub struct Container {
+    pub name: String,
+    pub image: String,
+    /// docker compose project label, used to group containers like a project folder.
+    pub project: Option<String>,
+}
+
+/// Result of a quick HTTP GET to localhost:port.
+#[derive(Serialize, Clone, Debug, Default, PartialEq, Eq)]
+pub struct Probe {
+    /// HTTP status code, None when the port didn't answer HTTP in time.
+    pub status: Option<u16>,
+    /// Contents of the page's <title>, trimmed.
+    pub title: Option<String>,
 }
 
 #[derive(Serialize, Clone, Copy, Debug, PartialEq, Eq)]

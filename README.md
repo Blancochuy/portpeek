@@ -34,7 +34,13 @@ every listening port, the project folder behind it, and the framework it runs, w
 - **Framework detection** for ~30 stacks, from the command line first and the project manifest second
   (`package.json`, `composer.json`, `pyproject.toml`, `requirements.txt`, `Gemfile`, `Cargo.toml`, `go.mod`, `*.csproj`).
 - **One-click actions:** open `http://localhost:PORT`, copy the URL, or stop the server (two-step confirm; graceful first, forced if it hangs; the whole process tree on Windows).
-- **Dev only filter** hides desktop apps that happen to listen on a port, so the list stays about your code.
+- **Grouped by project:** services from the same folder (or docker compose project) sit together, with one click to open the project in VS Code or Cursor, open a terminal there, show the folder, or stop the whole group.
+- **Docker aware:** ports published by containers show the container name and image instead of `com.docker.backend`.
+- **Health at a glance:** a quick local HTTP check shows a status dot and the page `<title>`, so you can tell servers apart.
+- **LAN warning:** servers bound to `0.0.0.0` or `::` get a chip, because other devices on your network can reach them.
+- **Restart** a dev server in place: it stops and starts the same command in the same folder.
+- **Always at hand:** <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd> (<kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd> on macOS) opens the popup.
+- **Settings** behind the gear: show or hide desktop apps that happen to listen on a port (hidden by default, so the list stays about your code), turn the health check on or off, and start at login.
 - **Light on resources:** the popup's webview is created when you click the tray icon and destroyed when it loses focus, so at rest only the small Rust process is running.
 - **Keyboard friendly:** <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open, <kbd>Esc</kbd> to close. Light and dark themes follow the system.
 
@@ -117,8 +123,8 @@ Releases are built by GitHub Actions: pushing a `v*` tag builds Windows and macO
 - [x] Windows and macOS installers on GitHub Releases
 - [ ] Code signing for Windows and macOS
 - [ ] Test and polish on macOS (menu bar placement, vibrancy)
-- [ ] Group services by project
-- [ ] Optional HTTP health check per port
+- [x] Group services by project, Docker container names, HTTP health and page titles
+- [ ] Restart through the original launcher (e.g. the npm script) in a terminal, keeping env vars and logs
 
 ## Acknowledgements
 
