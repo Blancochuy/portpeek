@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8b5cf6"/>
+      <stop offset="1" stop-color="#149eca"/>
+    </linearGradient>
+  </defs>
+  <rect x="32" y="32" width="960" height="960" rx="220" fill="url(#bg)"/>
+  <!-- an eye peeking: lens ring + pupil, with a socket notch below like a port -->
+  <path d="M152 512c96-160 216-240 360-240s264 80 360 240c-96 160-216 240-360 240S248 672 152 512z" fill="#0f1226"/>
+  <circle cx="512" cy="512" r="150" fill="none" stroke="#ffffff" stroke-width="56"/>
+  <circle cx="512" cy="512" r="58" fill="#ffffff"/>
+</svg>

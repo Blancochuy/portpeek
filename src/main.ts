@@ -39,6 +39,7 @@ let sel = 0;
 let confirming = ""; // key of the row whose Stop awaits confirmation
 const errors = new Map<string, string>();
 const gone = new Set<string>();
+const mockStopped = new Set<string>(); // browser preview only: stopped mock rows stay gone
 const key = (s: Service) => `${s.pid}:${s.port}`;
 // "dev only" hides desktop apps (no detected framework/runtime); local databases count as dev.
 const visible = () => services.filter((s) => !dev.checked || s.framework);
@@ -76,7 +77,7 @@ function render() {
 
 async function load() {
   if (document.hidden) return;
-  try { services = tauri ? await invoke<Service[]>("list_services") : MOCK.filter((m) => !gone.has(key(m))); } catch { return; }
+  try { services = tauri ? await invoke<Service[]>("list_services") : MOCK.filter((m) => !mockStopped.has(key(m))); } catch { return; }
   for (const k of [...gone, ...errors.keys()]) if (!services.some((s) => key(s) === k)) { gone.delete(k); errors.delete(k); }
   render();
 }
@@ -91,7 +92,7 @@ async function act(s: Service, a: string) {
   else {
     confirming = ""; gone.add(k); render();
     try {
-      if (tauri) await invoke("kill_service", { pid: s.pid });
+      if (tauri) await invoke("kill_service", { pid: s.pid }); else mockStopped.add(k);
       services = services.filter((x) => key(x) !== k);
     } catch (e) { gone.delete(k); errors.set(k, String(e)); }
   }
