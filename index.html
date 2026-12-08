@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>portpeek</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <header>
+      <h1>portpeek</h1>
+      <span id="count" class="count" aria-live="polite"></span>
+      <label class="toggle" title="Hide databases and Docker">
+        <input type="checkbox" id="dev" checked /> dev only
+      </label>
+      <button id="refresh" class="icon" aria-label="Refresh">&#8635;</button>
+    </header>
+    <ul id="list" role="listbox" aria-label="Listening services"></ul>
+    <p id="empty" class="empty" hidden>Nothing is listening.<br /><small>Start a dev server and it will show up here.</small></p>
+  </body>
+</html>
