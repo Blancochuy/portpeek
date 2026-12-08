@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="src-tauri/icons/128x128.png" width="88" alt="portpeek icon" />
+  <img src="src/assets/logo.svg" width="96" alt="portpeek logo: a rust-orange gear framing a network port and a magnifying glass" />
 </p>
 
 <h1 align="center">portpeek</h1>
@@ -26,7 +26,7 @@ every listening port, the project folder behind it, and the framework it runs, w
 - **One-click actions:** open `http://localhost:PORT`, copy the URL, or stop the server (two-step confirm; graceful first, forced if it hangs; the whole process tree on Windows).
 - **Dev only filter** hides desktop apps that happen to listen on a port, so the list stays about your code.
 - **Light on resources:** the popup's webview is created when you click the tray icon and destroyed when it loses focus, so at rest only the small Rust process is running.
-- **Keyboard friendly:** ↑/↓ to move, Enter to open, Esc to close. Light and dark themes follow the system.
+- **Keyboard friendly:** â†‘/â†“ to move, Enter to open, Esc to close. Light and dark themes follow the system.
 
 ### Detected stacks
 
@@ -66,13 +66,13 @@ The installer ends up in `src-tauri/target/release/bundle/`.
 ## How it works
 
 ```
-tray click ──► Tauri popup (vanilla TS, ~6 KB gzip)
-                   │ invoke("list_services") every 3 s while open
-                   ▼
+tray click â”€â”€â–º Tauri popup (vanilla TS, ~6 KB gzip)
+                   â”‚ invoke("list_services") every 3 s while open
+                   â–¼
               Rust core
-               ├─ scan.rs    listening sockets → pid (listeners) + cmd, cwd, owner (sysinfo)
-               ├─ detect.rs  rule table: command line → framework, else project manifest
-               └─ kill       same-user check → SIGTERM → wait 2 s → force (taskkill /T on Windows)
+               â”œâ”€ scan.rs    listening sockets â†’ pid (listeners) + cmd, cwd, owner (sysinfo)
+               â”œâ”€ detect.rs  rule table: command line â†’ framework, else project manifest
+               â””â”€ kill       same-user check â†’ SIGTERM â†’ wait 2 s â†’ force (taskkill /T on Windows)
 ```
 
 - **Command line beats manifest.** `next dev` is Next.js even inside a folder that also lists Express; a plain `node server.js` is refined by the folder's `package.json`.
@@ -96,4 +96,4 @@ cd src-tauri && cargo test && cargo clippy --all-targets
 
 ## License
 
-[MIT](LICENSE) © 2026 Jesús Blanco Castillo
+[MIT](LICENSE) Â© 2026 JesÃºs Blanco Castillo

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Gear -->
+  <g fill="#c2410c" stroke="#c2410c" stroke-width="28" stroke-linejoin="round">
+    <circle cx="512" cy="512" r="392" stroke="none"/>
+    <g id="tooth"><path d="M447 44H577L614 170H410Z"/></g>
+    <use href="#tooth" transform="rotate(45 512 512)"/>
+    <use href="#tooth" transform="rotate(90 512 512)"/>
+    <use href="#tooth" transform="rotate(135 512 512)"/>
+    <use href="#tooth" transform="rotate(180 512 512)"/>
+    <use href="#tooth" transform="rotate(225 512 512)"/>
+    <use href="#tooth" transform="rotate(270 512 512)"/>
+    <use href="#tooth" transform="rotate(315 512 512)"/>
+  </g>
+  <circle cx="512" cy="512" r="282" fill="#ffffff"/>
+  <!-- Network port -->
+  <path d="M560 700H452V640H336V382H696V560" fill="none" stroke="#262626" stroke-width="52" stroke-linejoin="round" stroke-linecap="round"/>
+  <g fill="#c2410c">
+    <rect x="386" y="432" width="46" height="104" rx="21"/>
+    <rect x="462" y="432" width="46" height="104" rx="21"/>
+    <rect x="538" y="432" width="46" height="104" rx="21"/>
+    <rect x="614" y="432" width="46" height="104" rx="21"/>
+  </g>
+  <!-- Magnifier -->
+  <line x1="716" y1="736" x2="806" y2="826" stroke="#262626" stroke-width="64" stroke-linecap="round"/>
+  <circle cx="644" cy="664" r="100" fill="#ffffff" stroke="#262626" stroke-width="52"/>
+</svg>

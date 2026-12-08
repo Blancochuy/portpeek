@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Tray variant: same gear, inner detail reduced to one bold magnifier so it reads at 16 px. -->
+  <g fill="#c2410c" stroke="#c2410c" stroke-width="40" stroke-linejoin="round">
+    <circle cx="512" cy="512" r="400" stroke="none"/>
+    <g id="tooth"><path d="M437 40H587L626 180H398Z"/></g>
+    <use href="#tooth" transform="rotate(45 512 512)"/>
+    <use href="#tooth" transform="rotate(90 512 512)"/>
+    <use href="#tooth" transform="rotate(135 512 512)"/>
+    <use href="#tooth" transform="rotate(180 512 512)"/>
+    <use href="#tooth" transform="rotate(225 512 512)"/>
+    <use href="#tooth" transform="rotate(270 512 512)"/>
+    <use href="#tooth" transform="rotate(315 512 512)"/>
+  </g>
+  <circle cx="512" cy="512" r="262" fill="#ffffff"/>
+  <line x1="580" y1="580" x2="700" y2="700" stroke="#262626" stroke-width="110" stroke-linecap="round"/>
+  <circle cx="472" cy="472" r="128" fill="#ffffff" stroke="#262626" stroke-width="90"/>
+</svg>

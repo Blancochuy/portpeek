@@ -125,7 +125,8 @@ pub fn run() {
             let quit = MenuItem::with_id(app, "quit", "Quit portpeek", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&quit])?;
             TrayIconBuilder::with_id("main")
-                .icon(app.default_window_icon().unwrap().clone())
+                // Simplified mark (gear + magnifier): the full logo's port detail is mush at 16 px.
+                .icon(tauri::image::Image::from_bytes(include_bytes!("../icons/tray.png"))?)
                 .tooltip("portpeek")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
