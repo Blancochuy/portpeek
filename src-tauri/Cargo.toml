@@ -1,6 +1,6 @@
 [package]
 name = "portpeek"
-version = "0.2.0"
+version = "0.2.1"
 description = "Tray app that shows which dev servers are listening on which ports"
 authors = ["Jesus Blanco"]
 edition = "2024"
