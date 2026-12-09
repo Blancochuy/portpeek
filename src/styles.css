@@ -7,6 +7,14 @@
   :root { --bg: #1e1e20; --fg: #f5f5f7; --dim: #98989f; --line: rgba(255,255,255,.1);
     --hover: rgba(255,255,255,.07); --sel: rgba(10,132,255,.25); --accent: #0a84ff; --danger: #ff453a; }
 }
+/* macOS: the native menu material shows through; a hairline edge like system menus. */
+.vibrant { --line: rgba(0,0,0,.1); }
+.vibrant, .vibrant body { background: transparent; }
+.vibrant body { border-radius: 10px; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.2); }
+@media (prefers-color-scheme: dark) {
+  .vibrant { --line: rgba(255,255,255,.12); }
+  .vibrant body { box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }
+}
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; }
 body {
@@ -97,3 +105,10 @@ li:hover .actions, li:focus-within .actions, li.sel .actions { opacity: 1; }
 .gact button:hover { background: var(--hover); color: var(--fg); }
 .gact .stop:hover { color: var(--danger); }
 .gact .stop.confirm { width: auto; padding: 0 8px; background: var(--danger); color: #fff; font-size: 11px; font-weight: 600; }
+li.skel { grid-template-columns: 32px 1fr; }
+li.skel:hover { background: none; }
+.skel .logo, .skel .bar { background: var(--hover); animation: pulse 1.2s ease-in-out infinite alternate; }
+.skel .bar { height: 10px; border-radius: 5px; width: 55%; }
+.skel .bar.short { width: 30%; margin-top: 7px; }
+@keyframes pulse { to { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .skel .logo, .skel .bar { animation: none; } }

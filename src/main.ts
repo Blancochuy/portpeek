@@ -48,6 +48,8 @@ const GLYPH = {
 };
 
 const tauri = "__TAURI_INTERNALS__" in window;
+// The macOS popup is a transparent window over the system's menu material (see lib.rs).
+if (tauri && navigator.userAgent.includes("Mac")) document.documentElement.classList.add("vibrant");
 const fw = (id: string, name: string, language: string) => ({ id, name, language });
 const mk = (port: number, pid: number, processName: string, project: string | null, framework: Service["framework"], address = "127.0.0.1"): Service =>
   ({ port, pid, address, processName, cmd: [processName], cwd: project && `C:/dev/${project}`, project, framework, container: null });
@@ -154,21 +156,23 @@ function groups(v: Service[]): [string, Service[]][] {
   return [...m].sort(([a], [b]) => (a === OTHER ? 1 : 0) - (b === OTHER ? 1 : 0));
 }
 
-let last = "";
+let last = "", loaded = false;
 function render() {
   const v = visible(), gs = groups(v);
   flat = gs.flatMap(([, r]) => r);
   sel = Math.min(sel, Math.max(flat.length - 1, 0));
-  count.textContent = settingsOpen() ? "Settings" : `${v.length} listening`;
+  count.textContent = settingsOpen() ? "Settings" : loaded ? `${v.length} listening` : "";
+  if (!loaded) return; // keep the skeleton rows until the first scan lands
   empty.hidden = v.length > 0;
   let i = 0;
   const html = gs.map(([g, r]) => header(g, r) + r.map((s) => row(s, i++)).join("")).join("");
-  if (html !== last) { last = html; list.innerHTML = html; } // skip identical renders: no flicker
+  if (html !== last) { last = html; list.innerHTML = html; list.removeAttribute("aria-busy"); } // skip identical renders: no flicker
 }
 
 async function load() {
   if (document.hidden) return;
   try { services = tauri ? await invoke<Service[]>("list_services") : MOCK.filter((m) => !mockStopped.has(key(m))); } catch { return; }
+  loaded = true;
   const keys = new Set(services.map(key));
   for (const k of [...gone, ...restarting, ...errors.keys(), ...probes.keys()])
     if (!k.startsWith("g:") && !keys.has(k)) { gone.delete(k); restarting.delete(k); errors.delete(k); probes.delete(k); }

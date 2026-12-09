@@ -42,6 +42,7 @@ every listening port, the project folder behind it, and the framework it runs, w
 - **Always at hand:** <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd> (<kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd> on macOS) opens the popup.
 - **Settings** behind the gear: show or hide desktop apps that happen to listen on a port (hidden by default, so the list stays about your code), turn the health check on or off, and start at login.
 - **Light on resources:** the popup's webview is created when you click the tray icon and destroyed when it loses focus, so at rest only the small Rust process is running.
+- **Native on macOS:** lives in the menu bar only (no Dock icon), and the popup uses the system's translucent menu material.
 - **Keyboard friendly:** <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open, <kbd>Esc</kbd> to close. Light and dark themes follow the system.
 
 ### Detected stacks
@@ -70,12 +71,14 @@ Download the installer for your system from the [latest release](https://github.
 > [!NOTE]
 > The builds are not code-signed yet, so the OS will warn on first launch.
 > **Windows:** in the SmartScreen dialog choose *More info* → *Run anyway*.
-> **macOS:** right-click the app → *Open*, or run `xattr -dr com.apple.quarantine /Applications/portpeek.app`.
+> **macOS:** drag portpeek to *Applications* and open it; when macOS says it can't verify the developer, go to
+> *System Settings* → *Privacy & Security* and click *Open Anyway*. Or run `xattr -dr com.apple.quarantine /Applications/portpeek.app`.
+> (v0.2.0 and older say the app "is damaged" instead; only the `xattr` command opens those.)
 
 | Platform | Status |
 |---|---|
 | Windows 10/11 | Tested |
-| macOS | Built and checked in CI, not yet tested on a Mac |
+| macOS | Tested (Apple Silicon, macOS 26) |
 | Linux | Not a target yet |
 
 ### Build from source
@@ -122,7 +125,7 @@ Releases are built by GitHub Actions: pushing a `v*` tag builds Windows and macO
 
 - [x] Windows and macOS installers on GitHub Releases
 - [ ] Code signing for Windows and macOS
-- [ ] Test and polish on macOS (menu bar placement, vibrancy)
+- [x] Test and polish on macOS (menu bar placement, vibrancy)
 - [x] Group services by project, Docker container names, HTTP health and page titles
 - [ ] Restart through the original launcher (e.g. the npm script) in a terminal, keeping env vars and logs
 

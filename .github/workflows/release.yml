@@ -49,7 +49,7 @@ jobs:
 
             **Downloads:** Windows `.exe` / `.msi`, macOS `.dmg` for Apple Silicon (`aarch64`) and Intel (`x64`).
 
-            Builds are not code-signed yet. On Windows choose *More info* → *Run anyway*; on macOS right-click the app → *Open*.
+            Builds are not code-signed yet. On Windows choose *More info* → *Run anyway*; on macOS open it once, then *System Settings* → *Privacy & Security* → *Open Anyway*.
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
