@@ -119,16 +119,24 @@ fn toggle_popup(app: &AppHandle) {
     if recently_closed {
         return;
     }
-    let Ok(w) = WebviewWindowBuilder::new(app, POPUP, WebviewUrl::default())
+    let b = WebviewWindowBuilder::new(app, POPUP, WebviewUrl::default())
         .title("portpeek")
         .inner_size(380.0, 480.0)
         .decorations(false)
         .resizable(false)
         .skip_taskbar(true)
         .always_on_top(true)
-        .visible(false)
-        .build()
-    else {
+        .visible(false);
+    // The blurred menu material of native menu bar extras; the page paints no background over it.
+    #[cfg(target_os = "macos")]
+    let b = b.transparent(true).effects(
+        tauri::window::EffectsBuilder::new()
+            .effect(tauri::window::Effect::Menu)
+            .state(tauri::window::EffectState::Active)
+            .radius(10.0)
+            .build(),
+    );
+    let Ok(w) = b.build() else {
         return;
     };
     // The tray position is unknown until the icon is clicked once (e.g. opened by the hotkey).

@@ -10,7 +10,8 @@ fn refresh(pids: &[Pid]) -> Option<System> {
     let kind = ProcessRefreshKind::nothing()
         .with_user(UpdateKind::Always)
         .with_cmd(UpdateKind::Always)
-        .with_cwd(UpdateKind::Always);
+        .with_cwd(UpdateKind::Always)
+        .with_exe(UpdateKind::OnlyIfNotSet);
     sys.refresh_processes_specifics(ProcessesToUpdate::Some(pids), true, kind);
     Some(sys)
 }
@@ -70,11 +71,21 @@ fn owned_system(pid: u32) -> Result<System, String> {
     Ok(sys)
 }
 
-/// (command line, working dir) of a process owned by the current user, never portpeek itself.
-pub fn owned_process(pid: u32) -> Result<(Vec<String>, Option<PathBuf>), String> {
+pub struct Owned {
+    pub cmd: Vec<String>,
+    pub cwd: Option<PathBuf>,
+    pub exe: Option<PathBuf>,
+}
+
+/// Command line, working dir and executable of a process owned by the current user, never portpeek itself.
+pub fn owned_process(pid: u32) -> Result<Owned, String> {
     let sys = owned_system(pid)?;
     let p = sys.process(Pid::from_u32(pid)).ok_or("process not found")?;
-    Ok((p.cmd().iter().map(|s| s.to_string_lossy().into_owned()).collect(), p.cwd().map(|c| c.to_path_buf())))
+    Ok(Owned {
+        cmd: p.cmd().iter().map(|s| s.to_string_lossy().into_owned()).collect(),
+        cwd: p.cwd().map(|c| c.to_path_buf()),
+        exe: p.exe().map(|e| e.to_path_buf()),
+    })
 }
 
 /// Stop a process owned by the current user: graceful first, forced if it survives.

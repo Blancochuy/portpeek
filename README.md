@@ -8,18 +8,20 @@
 
 A tiny tray app for Windows and macOS, built with Rust and Tauri.
 
-[![Latest release](https://img.shields.io/github/v/release/Blancochuy/portpeek?style=flat-square&color=c2410c)](https://github.com/Blancochuy/portpeek/releases/latest)
-[![CI](https://img.shields.io/github/actions/workflow/status/Blancochuy/portpeek/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/Blancochuy/portpeek/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/Blancochuy/portpeek?style=flat-square&color=c2410c&label=release)](https://github.com/Blancochuy/portpeek/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/Blancochuy/portpeek/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white)](https://github.com/Blancochuy/portpeek/actions/workflows/ci.yml)
 [![Downloads](https://img.shields.io/github/downloads/Blancochuy/portpeek/total?style=flat-square&color=262626)](https://github.com/Blancochuy/portpeek/releases)
 [![License: MIT](https://img.shields.io/github/license/Blancochuy/portpeek?style=flat-square&color=262626)](LICENSE)
 <br />
-[![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-262626?style=flat-square)](#install)
+[![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-262626?style=flat-square&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTAgMGgxMS40djExLjRIMHptMTIuNiAwSDI0djExLjRIMTIuNnpNMCAxMi42aDExLjRWMjRIMHptMTIuNiAwSDI0VjI0SDEyLjZ6Ii8+PC9zdmc+)](#install)
+[![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon%20%7C%20Intel-262626?style=flat-square&logo=apple&logoColor=white)](#install)
 [![Rust](https://img.shields.io/badge/Rust-2024-c2410c?style=flat-square&logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![Tauri](https://img.shields.io/badge/Tauri-v2-24c8db?style=flat-square&logo=tauri&logoColor=white)](https://v2.tauri.app)
+[![TypeScript](https://img.shields.io/badge/TypeScript-vanilla-3178c6?style=flat-square&logo=typescript&logoColor=white)](src/main.ts)
 
 [Download](https://github.com/Blancochuy/portpeek/releases/latest) · [Features](#features) · [How it works](#how-it-works) · [Development](#development)
 
-<img src="docs/demo.gif" width="840" alt="portpeek demo: the tray popup lists Next.js, Vite, PostgreSQL, Redis, Laravel and FastAPI servers by port, then stops the Laravel one" />
+<img src="docs/demo.gif" width="840" alt="portpeek demo: the tray popup lists Next.js, Vite, Laravel and FastAPI servers and a Postgres container grouped by project, shows the project actions and settings, then stops the Laravel server" />
 
 </div>
 
@@ -42,6 +44,7 @@ every listening port, the project folder behind it, and the framework it runs, w
 - **Always at hand:** <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd> (<kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd> on macOS) opens the popup.
 - **Settings** behind the gear: show or hide desktop apps that happen to listen on a port (hidden by default, so the list stays about your code), turn the health check on or off, and start at login.
 - **Light on resources:** the popup's webview is created when you click the tray icon and destroyed when it loses focus, so at rest only the small Rust process is running.
+- **Native on macOS:** lives in the menu bar only (no Dock icon), and the popup uses the system's translucent menu material.
 - **Keyboard friendly:** <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open, <kbd>Esc</kbd> to close. Light and dark themes follow the system.
 
 ### Detected stacks
@@ -70,12 +73,14 @@ Download the installer for your system from the [latest release](https://github.
 > [!NOTE]
 > The builds are not code-signed yet, so the OS will warn on first launch.
 > **Windows:** in the SmartScreen dialog choose *More info* → *Run anyway*.
-> **macOS:** right-click the app → *Open*, or run `xattr -dr com.apple.quarantine /Applications/portpeek.app`.
+> **macOS:** drag portpeek to *Applications* and open it; when macOS says it can't verify the developer, go to
+> *System Settings* → *Privacy & Security* and click *Open Anyway*. Or run `xattr -dr com.apple.quarantine /Applications/portpeek.app`.
+> (v0.2.0 and older say the app "is damaged" instead; only the `xattr` command opens those.)
 
 | Platform | Status |
 |---|---|
 | Windows 10/11 | Tested |
-| macOS | Built and checked in CI, not yet tested on a Mac |
+| macOS | Tested (Apple Silicon, macOS 26) |
 | Linux | Not a target yet |
 
 ### Build from source
@@ -99,9 +104,12 @@ tray click ──► Tauri popup (vanilla TS)
                    │ invoke("list_services") every 3 s while open
                    ▼
               Rust core
-               ├─ scan.rs    listening sockets → pid (listeners) + cmd, cwd, owner (sysinfo)
-               ├─ detect.rs  rule table: command line → framework, else project manifest
-               └─ kill       same-user check → SIGTERM → wait 2 s → force (taskkill /T on Windows)
+               ├─ scan.rs     listening sockets → pid (listeners) + cmd, cwd, owner (sysinfo)
+               ├─ detect.rs   rule table: command line → framework, else project manifest
+               ├─ docker.rs   `docker ps` → container name, image and compose project per port
+               ├─ probe.rs    GET / on 127.0.0.1 → status code and <title>
+               ├─ project.rs  open folder in editor / terminal / file manager, restart
+               └─ kill        same-user check → SIGTERM → wait 2 s → force (taskkill /T on Windows)
 ```
 
 - **Command line beats manifest.** `next dev` is Next.js even inside a folder that also lists Express; a plain `node server.js` is refined by the folder's `package.json`.
@@ -122,7 +130,7 @@ Releases are built by GitHub Actions: pushing a `v*` tag builds Windows and macO
 
 - [x] Windows and macOS installers on GitHub Releases
 - [ ] Code signing for Windows and macOS
-- [ ] Test and polish on macOS (menu bar placement, vibrancy)
+- [x] Test and polish on macOS (menu bar placement, vibrancy)
 - [x] Group services by project, Docker container names, HTTP health and page titles
 - [ ] Restart through the original launcher (e.g. the npm script) in a terminal, keeping env vars and logs
 

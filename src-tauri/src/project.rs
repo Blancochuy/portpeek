@@ -1,5 +1,5 @@
 use crate::scan;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 #[cfg(windows)]
@@ -23,6 +23,15 @@ fn spawn(mut c: Command, flags: u32) -> std::io::Result<()> {
     Ok(())
 }
 
+/// `open [-a app] dir`, waiting for its exit status: it returns at once, and fails when the app is missing.
+#[cfg(target_os = "macos")]
+fn open_mac(app: Option<&str>, dir: &Path) -> bool {
+    let mut c = Command::new("open");
+    c.args(app.map(|a| ["-a", a]).iter().flatten()).arg(dir);
+    c.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status().is_ok_and(|s| s.success())
+}
+
+#[cfg(not(target_os = "macos"))]
 fn cmd(program: &str, args: &[&str], path: &Path) -> Command {
     let mut c = Command::new(program);
     c.args(args).arg(path);
@@ -35,8 +44,7 @@ pub fn open(pid: u32, target: &str) -> Result<(), String> {
     if !matches!(target, "editor" | "terminal" | "folder") {
         return Err(format!("unknown target: {target}"));
     }
-    let (_, cwd) = scan::owned_process(pid)?;
-    let dir = cwd.ok_or("project folder unknown")?;
+    let dir = scan::owned_process(pid)?.cwd.ok_or("project folder unknown")?;
     let dir = dir.as_path();
 
     #[cfg(windows)]
@@ -54,9 +62,9 @@ pub fn open(pid: u32, target: &str) -> Result<(), String> {
     };
     #[cfg(target_os = "macos")]
     let ok = match target {
-        "editor" => ["Visual Studio Code", "Cursor"].iter().any(|a| spawn(cmd("open", &["-a", a], dir), 0).is_ok()),
-        "terminal" => spawn(cmd("open", &["-a", "Terminal"], dir), 0).is_ok(),
-        _ => spawn(cmd("open", &[], dir), 0).is_ok(),
+        "editor" => ["Visual Studio Code", "Cursor"].iter().any(|a| open_mac(Some(a), dir)),
+        "terminal" => open_mac(Some("Terminal"), dir),
+        _ => open_mac(None, dir),
     };
     #[cfg(not(any(windows, target_os = "macos")))]
     let ok = match target {
@@ -69,17 +77,28 @@ pub fn open(pid: u32, target: &str) -> Result<(), String> {
         _ => spawn(cmd("xdg-open", &[], dir), 0).is_ok(),
     };
 
-    // `open -a` spawns fine even if the app is missing; on macOS a failure shows in its exit
-    // status, which we deliberately don't wait for.
     if ok { Ok(()) } else { Err(format!("could not open {target}: no suitable program found")) }
+}
+
+/// The program to relaunch for `argv0`. A bare name like `node` is resolved to the process's own
+/// executable, since a GUI app's PATH (on macOS just /usr/bin:/bin:...) rarely has nvm or Homebrew.
+/// None when argv0 matches neither, e.g. a process that rewrote its title ("next-server (v16)").
+fn program(argv0: &str, exe: Option<&Path>) -> Option<PathBuf> {
+    let a = Path::new(argv0);
+    if a.is_absolute() && a.exists() {
+        return Some(a.to_path_buf());
+    }
+    exe.filter(|e| e.file_stem().is_some() && e.file_stem() == a.file_stem()).map(Path::to_path_buf)
 }
 
 /// Stop a process and start the same command again in the same folder.
 pub fn restart(pid: u32) -> Result<(), String> {
-    let (argv, cwd) = scan::owned_process(pid)?;
-    let (Some(prog), Some(cwd)) = (argv.first(), cwd) else {
+    let scan::Owned { cmd: argv, cwd, exe } = scan::owned_process(pid)?;
+    let (Some(argv0), Some(cwd)) = (argv.first(), cwd) else {
         return Err("command line or project folder unknown".into());
     };
+    // Resolve before stopping, so an unrestartable server is left running.
+    let prog = program(argv0, exe.as_deref()).ok_or("can't tell how this process was started; restart it from its terminal")?;
     scan::kill(pid)?;
     let mut c = Command::new(prog);
     c.args(&argv[1..]).current_dir(cwd);
@@ -112,6 +131,24 @@ mod tests {
         assert!(restart(me).is_err());
         assert!(open(u32::MAX - 1, "folder").is_err());
         assert!(restart(u32::MAX - 1).is_err());
+    }
+
+    #[test]
+    fn resolves_program() {
+        let exe = std::env::current_exe().unwrap();
+        let name = exe.file_name().unwrap().to_str().unwrap();
+        let stem = exe.file_stem().unwrap().to_str().unwrap();
+        assert_eq!(program(exe.to_str().unwrap(), None), Some(exe.clone()));
+        assert_eq!(program(stem, Some(&exe)), Some(exe.clone()));
+        assert_eq!(program(name, Some(&exe)), Some(exe.clone()));
+        assert_eq!(program("next-server (v16.5.1)", Some(&exe)), None);
+        assert_eq!(program("node", None), None);
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn open_reports_missing_app() {
+        assert!(!open_mac(Some("portpeek-no-such-app"), Path::new("/tmp")));
     }
 
     #[test]

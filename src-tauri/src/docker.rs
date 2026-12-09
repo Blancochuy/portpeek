@@ -9,8 +9,20 @@ pub fn containers() -> HashMap<u16, Container> {
     run().map(|s| parse(&s)).unwrap_or_default()
 }
 
+/// Apps opened from Finder get PATH=/usr/bin:/bin:/usr/sbin:/sbin, which has no Docker CLI.
+fn docker_bin() -> std::path::PathBuf {
+    let home = std::env::var_os("HOME").map(std::path::PathBuf::from).unwrap_or_default();
+    let known = ["/opt/homebrew/bin/docker".into(), "/usr/local/bin/docker".into(), home.join(".docker/bin/docker")];
+    if cfg!(target_os = "macos")
+        && let Some(p) = known.into_iter().find(|p| p.exists())
+    {
+        return p;
+    }
+    "docker".into()
+}
+
 fn run() -> Option<String> {
-    let mut cmd = Command::new("docker");
+    let mut cmd = Command::new(docker_bin());
     cmd.args([
         "ps",
         "--format",
