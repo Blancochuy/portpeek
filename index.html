@@ -24,7 +24,7 @@
     <section id="settings" class="settings" aria-label="Settings">
       <label class="opt"><span><b>Show desktop apps</b><small>Apps like Discord or Stream Deck that listen on a port but aren't dev servers.</small></span><input type="checkbox" id="showApps" role="switch" /></label>
       <label class="opt"><span><b>Check page health</b><small>Ping each web server locally to show its status and page title.</small></span><input type="checkbox" id="health" role="switch" checked /></label>
-      <label class="opt"><span><b>Start at login</b><small>Launch portpeek in the tray when you sign in.</small></span><input type="checkbox" id="login" role="switch" /></label>
+      <label class="opt"><span><b>Start at login</b><small id="loginHint" aria-live="polite">Launch portpeek in the tray when you sign in.</small></span><input type="checkbox" id="login" role="switch" /></label>
       <p class="about">Open anywhere with <kbd id="mod">Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd><br /><span id="ver"></span> · <a href="https://github.com/Blancochuy/portpeek" id="gh">GitHub</a></p>
     </section>
   </body>

@@ -14,6 +14,8 @@ pub struct Service {
     pub cwd: Option<PathBuf>,
     /// Folder name of cwd, shown as the project name.
     pub project: Option<String>,
+    /// Git branch checked out in cwd, or a short commit id when detached.
+    pub branch: Option<String>,
     pub framework: Option<Framework>,
     /// Set when the port is published by a Docker container.
     pub container: Option<Container>,

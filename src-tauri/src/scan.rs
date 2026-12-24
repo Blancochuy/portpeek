@@ -135,6 +135,21 @@ mod tests {
         assert!(!found.cmd.is_empty());
     }
 
+    /// Source of the README's scan time: cargo test --release scan_time -- --ignored --nocapture
+    #[test]
+    #[ignore = "measurement, not a check"]
+    fn scan_time() {
+        let mut ms: Vec<f64> = (0..50)
+            .map(|_| {
+                let t = Instant::now();
+                std::hint::black_box(scan());
+                t.elapsed().as_secs_f64() * 1000.0
+            })
+            .collect();
+        ms.sort_by(f64::total_cmp);
+        println!("scan: median {:.1} ms, p95 {:.1} ms", ms[25], ms[47]);
+    }
+
     #[test]
     fn refuses_to_kill_self() {
         assert!(kill(std::process::id()).is_err());

@@ -1,5 +1,6 @@
 mod detect;
 mod docker;
+mod git;
 mod model;
 mod probe;
 mod project;
@@ -47,9 +48,15 @@ async fn list_services() -> Vec<Service> {
                         .and_then(|p| p.file_name())
                         .map(|n| n.to_string_lossy().into_owned()),
                 };
+                // Same rule as the project name; a container's cwd is Docker's own folder.
+                let branch = match container {
+                    Some(_) => None,
+                    None => framework.and(l.cwd.as_deref()).and_then(git::branch),
+                };
                 Service {
                     framework,
                     project,
+                    branch,
                     container,
                     port: l.port,
                     pid: l.pid,

@@ -42,6 +42,7 @@ body.settings-open #list, body.settings-open #empty, body.settings-open #refresh
 .opt { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
 .opt > span { flex: 1; min-width: 0; }
 .opt b { display: block; font-weight: 600; }
+.opt small.err { color: var(--danger); }
 .opt small { display: block; color: var(--dim); font-size: 11.5px; margin-top: 2px; }
 input[role="switch"] { appearance: none; flex: none; width: 34px; height: 20px; border-radius: 99px; margin: 0;
   background: var(--line); position: relative; cursor: pointer; transition: background .15s; }
@@ -96,7 +97,11 @@ li:hover .actions, li:focus-within .actions, li.sel .actions { opacity: 1; }
 .gh { display: flex; align-items: center; gap: 6px; min-height: 22px; }
 .gname { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .05em; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gcount { font-size: 10.5px; color: var(--dim); background: var(--hover); border-radius: 8px; padding: 0 6px; }
-.gact { margin-left: auto; display: flex; gap: 2px; opacity: 0; transition: opacity .12s; }
+/* Shrinks before the project name does; long agent branch names are common. */
+.gbranch { display: flex; align-items: center; gap: 3px; min-width: 0; flex-shrink: 4; font-size: 11px; color: var(--dim); }
+.gbranch span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gbranch svg { flex: none; width: 11px; height: 11px; }
+.gact { flex: none; margin-left: auto; display: flex; gap: 2px; opacity: 0; transition: opacity .12s; }
 .grp:hover .gact, .grp:focus-within .gact, .gact.confirming { opacity: 1; }
 .gact.confirming button:not(.stop) { display: none; }
 .gact button { width: 22px; height: 22px; display: grid; place-items: center; color: var(--dim); }
