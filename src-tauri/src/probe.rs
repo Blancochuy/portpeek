@@ -13,7 +13,7 @@ pub fn probe(port: u16) -> Probe {
         return Probe::default();
     };
     let _ = s.set_write_timeout(Some(Duration::from_millis(300)));
-    let req = format!("GET / HTTP/1.0\r\nHost: localhost:{port}\r\nUser-Agent: portpeek\r\nAccept: text/html\r\n\r\n");
+    let req = format!("GET / HTTP/1.0\r\nHost: localhost:{port}\r\nUser-Agent: puertito\r\nAccept: text/html\r\n\r\n");
     if s.write_all(req.as_bytes()).is_err() {
         return Probe::default();
     }

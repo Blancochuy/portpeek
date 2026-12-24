@@ -43,7 +43,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: ${{ github.ref_name }}
-          releaseName: portpeek ${{ github.ref_name }}
+          releaseName: puertito ${{ github.ref_name }}
           releaseBody: |
             See every dev server on your machine, what framework it runs, and stop it in one click.
 

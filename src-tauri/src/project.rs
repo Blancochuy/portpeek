@@ -104,7 +104,7 @@ pub fn restart(pid: u32) -> Result<(), String> {
     c.args(&argv[1..]).current_dir(cwd);
     #[cfg(unix)]
     std::os::unix::process::CommandExt::process_group(&mut c, 0);
-    // shortcut: the restarted process inherits portpeek's environment (not the original shell's
+    // shortcut: the restarted process inherits puertito's environment (not the original shell's
     // env vars) and its output is discarded; upgrade by re-running the original launcher
     // (e.g. the npm script) inside a terminal.
     spawn(c, {
@@ -148,7 +148,7 @@ mod tests {
     #[cfg(target_os = "macos")]
     #[test]
     fn open_reports_missing_app() {
-        assert!(!open_mac(Some("portpeek-no-such-app"), Path::new("/tmp")));
+        assert!(!open_mac(Some("puertito-no-such-app"), Path::new("/tmp")));
     }
 
     #[test]

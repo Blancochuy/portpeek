@@ -26,7 +26,7 @@ mod tests {
 
     #[test]
     fn reads_branch_worktree_and_detached_head() {
-        let root = std::env::temp_dir().join(format!("portpeek-git-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("puertito-git-{}", std::process::id()));
         let (main, wt) = (root.join("main"), root.join("wt"));
         let wt_git = main.join(".git/worktrees/wt");
         fs::create_dir_all(main.join("apps/web")).unwrap();
