@@ -1,5 +1,6 @@
 mod detect;
 mod docker;
+mod git;
 mod model;
 mod probe;
 mod project;
@@ -47,9 +48,15 @@ async fn list_services() -> Vec<Service> {
                         .and_then(|p| p.file_name())
                         .map(|n| n.to_string_lossy().into_owned()),
                 };
+                // Same rule as the project name; a container's cwd is Docker's own folder.
+                let branch = match container {
+                    Some(_) => None,
+                    None => framework.and(l.cwd.as_deref()).and_then(git::branch),
+                };
                 Service {
                     framework,
                     project,
+                    branch,
                     container,
                     port: l.port,
                     pid: l.pid,
@@ -74,7 +81,7 @@ async fn kill_service(pid: u32) -> Result<(), String> {
         .map_err(|e| e.to_string())?
 }
 
-/// Read, and optionally set, whether portpeek starts at login. Returns the resulting state.
+/// Read, and optionally set, whether puertito starts at login. Returns the resulting state.
 #[tauri::command]
 fn autostart(app: AppHandle, enable: Option<bool>) -> Result<bool, String> {
     let al = app.autolaunch();
@@ -120,7 +127,7 @@ fn toggle_popup(app: &AppHandle) {
         return;
     }
     let b = WebviewWindowBuilder::new(app, POPUP, WebviewUrl::default())
-        .title("portpeek")
+        .title("puertito")
         .inner_size(380.0, 480.0)
         .decorations(false)
         .resizable(false)
@@ -206,12 +213,12 @@ pub fn run() {
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
 
             let hint = MenuItem::with_id(app, "hint", format!("Open: {}", HOTKEY.replace("CommandOrControl", if cfg!(target_os = "macos") { "Cmd" } else { "Ctrl" })), false, None::<&str>)?;
-            let quit = MenuItem::with_id(app, "quit", "Quit portpeek", true, None::<&str>)?;
+            let quit = MenuItem::with_id(app, "quit", "Quit puertito", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&hint, &quit])?;
             TrayIconBuilder::with_id("main")
                 // Simplified mark (gear + magnifier): the full logo's port detail is mush at 16 px.
                 .icon(tauri::image::Image::from_bytes(include_bytes!("../icons/tray.png"))?)
-                .tooltip("portpeek")
+                .tooltip("puertito")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, e| {
@@ -234,7 +241,7 @@ pub fn run() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("error while building portpeek")
+        .expect("error while building puertito")
         .run(|_, event| {
             // Closing the popup closes the last window; a tray app must keep running.
             if let RunEvent::ExitRequested { api, code: None, .. } = event {

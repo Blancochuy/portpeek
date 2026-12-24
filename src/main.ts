@@ -6,7 +6,7 @@ import * as si from "simple-icons";
 
 interface Service {
   port: number; pid: number; address: string; processName: string; cmd: string[];
-  cwd: string | null; project: string | null;
+  cwd: string | null; project: string | null; branch: string | null;
   framework: { id: string; name: string; language: string } | null;
   container: { name: string; image: string; project: string | null } | null;
 }
@@ -44,6 +44,7 @@ const GLYPH = {
   editor: svg("m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14", STROKE),
   terminal: svg("M4 5h16v14H4zM8 10l2 2-2 2M12 14h4", STROKE),
   folder: svg("M3 6h6l2 2h10v11H3z", STROKE),
+  branch: svg("M6 4v16M18 4v4a4 4 0 0 1-4 4H6", STROKE),
   restart: svg("M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5", STROKE),
 };
 
@@ -51,12 +52,13 @@ const tauri = "__TAURI_INTERNALS__" in window;
 // The macOS popup is a transparent window over the system's menu material (see lib.rs).
 if (tauri && navigator.userAgent.includes("Mac")) document.documentElement.classList.add("vibrant");
 const fw = (id: string, name: string, language: string) => ({ id, name, language });
+const MOCK_BRANCH: Record<string, string> = { shop: "feat/checkout", "ml-service": "agent/embeddings" };
 const mk = (port: number, pid: number, processName: string, project: string | null, framework: Service["framework"], address = "127.0.0.1"): Service =>
-  ({ port, pid, address, processName, cmd: [processName], cwd: project && `C:/dev/${project}`, project, framework, container: null });
+  ({ port, pid, address, processName, cmd: [processName], cwd: project && `C:/dev/${project}`, project, branch: project && (MOCK_BRANCH[project] ?? "main"), framework, container: null });
 const MOCK: Service[] = [
   mk(3000, 4101, "node", "storefront", fw("nextjs", "Next.js", "TypeScript")),
   mk(3001, 4120, "node", "shop", fw("nextjs", "Next.js", "TypeScript")),
-  { ...mk(5433, 4130, "docker-proxy", "shop", fw("docker", "Docker", "Container")), cwd: null,
+  { ...mk(5433, 4130, "docker-proxy", "shop", fw("docker", "Docker", "Container")), cwd: null, branch: null,
     container: { name: "shop-db-1", image: "postgres:16", project: "shop" } },
   mk(5173, 4102, "node", "dashboard-ui", fw("vite", "Vite", "TypeScript"), "0.0.0.0"),
   mk(5432, 812, "postgres", null, fw("postgres", "PostgreSQL", "Database")),
@@ -140,8 +142,10 @@ function header(g: string, rows: Service[]): string {
   const act = (a: string, label: string) => `<button data-g="${esc(g)}" data-a="${a}" title="${label}" aria-label="${label} for ${esc(g)}">${GLYPH[a as "editor"]}</button>`;
   const tools = anchor ? act("editor", "Open in editor") + act("terminal", "Open terminal") + act("folder", "Show folder") : "";
   const title = g === OTHER ? "Other" : g;
+  // Usually one; same-named folders of different worktrees share a group, so list each branch.
+  const branches = [...new Set(rows.flatMap((s) => s.branch ?? []))].join(", ");
   return `<li class="grp" role="presentation"><div class="gh">
-    <span class="gname" title="${esc(anchor?.cwd ?? title)}">${esc(title)}</span>${rows.length > 1 ? `<span class="gcount">${rows.length}</span>` : ""}
+    <span class="gname" title="${esc(anchor?.cwd ?? title)}">${esc(title)}</span>${rows.length > 1 ? `<span class="gcount">${rows.length}</span>` : ""}${branches ? `<span class="gbranch" title="Git branch: ${esc(branches)}">${GLYPH.branch}<span>${esc(branches)}</span></span>` : ""}
     <div class="gact ${c ? "confirming" : ""}">${tools}<button data-g="${esc(g)}" data-a="stopall" class="stop ${c ? "confirm" : ""}" title="Stop all" aria-label="${c ? "Confirm stop all" : "Stop all"} in ${esc(title)}">${c ? "Stop all?" : GLYPH.stop}</button></div>
     </div>${errors.has(gk) ? `<div class="sub err" role="alert">${esc(errors.get(gk)!)}</div>` : ""}</li>`;
 }
@@ -289,10 +293,13 @@ if (tauri) {
   getVersion().then((v) => { $("ver").textContent = `v${v}`; });
   invoke<boolean>("autostart").then((on) => { login.checked = on; }).catch(() => { login.disabled = true; });
 } else $("ver").textContent = "preview";
+const LOGIN_HINT = $("loginHint").textContent!;
 login.addEventListener("change", async () => {
   if (!tauri) return;
   // Show the real state afterwards, in case the OS refused the change.
-  try { login.checked = await invoke<boolean>("autostart", { enable: login.checked }); } catch { login.checked = !login.checked; }
+  const hint = $("loginHint");
+  try { login.checked = await invoke<boolean>("autostart", { enable: login.checked }); hint.className = ""; hint.textContent = LOGIN_HINT; }
+  catch (e) { login.checked = !login.checked; hint.className = "err"; hint.textContent = `Couldn't change this: ${e}`; }
 });
 
 $("refresh").addEventListener("click", (e) => {

@@ -55,12 +55,12 @@ pub fn scan() -> Vec<Listener> {
     v
 }
 
-/// The single ownership rule: the pid must exist, belong to the current user, and not be portpeek.
+/// The single ownership rule: the pid must exist, belong to the current user, and not be puertito.
 fn owned_system(pid: u32) -> Result<System, String> {
     let target = Pid::from_u32(pid);
     let me = get_current_pid().map_err(|e| e.to_string())?;
     if target == me {
-        return Err("refusing to act on portpeek itself".into());
+        return Err("refusing to act on puertito itself".into());
     }
     let sys = refresh(&[target, me]).ok_or("cannot read process table")?;
     let my_uid = sys.process(me).and_then(|p| p.user_id());
@@ -77,7 +77,7 @@ pub struct Owned {
     pub exe: Option<PathBuf>,
 }
 
-/// Command line, working dir and executable of a process owned by the current user, never portpeek itself.
+/// Command line, working dir and executable of a process owned by the current user, never puertito itself.
 pub fn owned_process(pid: u32) -> Result<Owned, String> {
     let sys = owned_system(pid)?;
     let p = sys.process(Pid::from_u32(pid)).ok_or("process not found")?;
@@ -133,6 +133,21 @@ mod tests {
         assert_eq!(found.pid, std::process::id());
         assert_eq!(found.address, "127.0.0.1");
         assert!(!found.cmd.is_empty());
+    }
+
+    /// Source of the README's scan time: cargo test --release scan_time -- --ignored --nocapture
+    #[test]
+    #[ignore = "measurement, not a check"]
+    fn scan_time() {
+        let mut ms: Vec<f64> = (0..50)
+            .map(|_| {
+                let t = Instant::now();
+                std::hint::black_box(scan());
+                t.elapsed().as_secs_f64() * 1000.0
+            })
+            .collect();
+        ms.sort_by(f64::total_cmp);
+        println!("scan: median {:.1} ms, p95 {:.1} ms", ms[25], ms[47]);
     }
 
     #[test]
