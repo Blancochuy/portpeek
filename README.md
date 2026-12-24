@@ -75,7 +75,13 @@ Adding one is a single line in the rule table in [`src-tauri/src/detect.rs`](src
 
 ## Install
 
-Download the installer for your system from the [latest release](https://github.com/Blancochuy/puertito/releases/latest):
+On macOS, with [Homebrew](https://brew.sh):
+
+```sh
+brew install --cask blancochuy/tap/puertito
+```
+
+Or download the installer for your system from the [latest release](https://github.com/Blancochuy/puertito/releases/latest):
 
 | System | File |
 |---|---|
